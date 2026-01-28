@@ -234,7 +234,8 @@ if ($editform->is_cancelled()) {
             $newgroup->courseid = $data->courseid;
             $newgroup->name     = $group['name'];
             $newgroup->enablemessaging = $data->enablemessaging ?? 0;
-            $newgroup->visibility = GROUPS_VISIBILITY_ALL;
+            $newgroup->visibility = $data->visibility;
+            $newgroup->participation = $data->participation;
             $groupid = groups_create_group($newgroup);
             $createdgroups[] = $groupid;
             foreach($group['members'] as $user) {

@@ -156,6 +156,22 @@ class autogroup_form extends moodleform {
             $mform->setDefault('includeonlyactiveenrol', true);
         }
 
+        $visibilityoptions = [
+            GROUPS_VISIBILITY_ALL => get_string('visibilityall', 'group'),
+            GROUPS_VISIBILITY_MEMBERS => get_string('visibilitymembers', 'group'),
+            GROUPS_VISIBILITY_OWN => get_string('visibilityown', 'group'),
+            GROUPS_VISIBILITY_NONE => get_string('visibilitynone', 'group')
+        ];
+        $mform->addElement('select', 'visibility', get_string('visibility', 'group'), $visibilityoptions);
+        $mform->addHelpButton('visibility', 'visibility', 'group');
+        $mform->setType('visibility', PARAM_INT);
+
+        $mform->addElement('advcheckbox', 'participation', '', get_string('participation', 'group'));
+        $mform->addHelpButton('participation', 'participation', 'group');
+        $mform->setType('participation', PARAM_BOOL);
+        $mform->setDefault('participation', 1);
+        $mform->hideIf('participation', 'visibility', 'in', [GROUPS_VISIBILITY_OWN, GROUPS_VISIBILITY_NONE]);
+
         $mform->addElement('header', 'groupinghdr', get_string('grouping', 'group'));
 
         $options = array('0' => get_string('nogrouping', 'group'),
