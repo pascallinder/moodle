@@ -191,3 +191,72 @@ Feature: Automatic creation of groups
     And I set the field "groups" to "Group B"
     And I press "Edit group settings"
     And I should see "Yes" in the "Group messaging" "select"
+
+  @javascript
+  Scenario Outline: Split automatically the course users in groups with membership visibility <expected_visibility> and show-in-dropdown <expected_participation>
+    Given I set the following fields to these values:
+      | Auto create based on                                    | Number of groups |
+      | Group/member count                                      | 2                |
+      | Grouping of auto-created groups                         | New grouping     |
+      | Grouping name                                           | Grouping name    |
+      | Group membership visibility                             | <visibility>     |
+      | Show group in dropdown menu for activities in group mode | <expected_participation> |
+    And "visibility" "select" should exist
+    And "participation" "checkbox" should exist
+    And I press "Submit"
+
+    # Check that group visibility and participation is set correctly
+    And I set the field "groups" to "Group A"
+    And I press "Edit group settings"
+    And "visibility" "select" should not exist
+    And "<expected_visibility>" "text" should exist
+    And the "participation" "checkbox" should be disabled
+    And the field "participation" matches value "<expected_participation>"
+    And I press "Cancel"
+
+    And I set the field "groups" to "Group B"
+    And I press "Edit group settings"
+    And "visibility" "select" should not exist
+    And "<expected_visibility>" "text" should exist
+    And the "participation" "checkbox" should be disabled
+    And the field "participation" matches value "<expected_participation>"
+    And I press "Cancel"
+
+    Examples:
+      | visibility | expected_visibility | expected_participation |
+      | 0          | Visible             | 0                      |
+      | 0          | Visible             | 1                      |
+      | 1          | Only visible to members | 0                  |
+      | 1          | Only visible to members | 1                  |
+
+  @javascript
+  Scenario Outline: Split automatically the course users in groups with membership visibility <expected_visibility>
+    Given I set the following fields to these values:
+      | Auto create based on                                    | Number of groups |
+      | Group/member count                                      | 2                |
+      | Grouping of auto-created groups                         | New grouping     |
+      | Grouping name                                           | Grouping name    |
+      | Group membership visibility                             | <visibility>     |
+    And "visibility" "select" should exist
+    And "participation" "checkbox" should not be visible
+    And I press "Submit"
+
+    # Check that group visibility and participation is set correctly
+    And I set the field "groups" to "Group A"
+    And I press "Edit group settings"
+    And "visibility" "select" should not exist
+    And "<expected_visibility>" "text" should exist
+    And "participation" "checkbox" should not be visible
+    And I press "Cancel"
+
+    And I set the field "groups" to "Group B"
+    And I press "Edit group settings"
+    And "visibility" "select" should not exist
+    And "<expected_visibility>" "text" should exist
+    And "participation" "checkbox" should not be visible
+    And I press "Cancel"
+
+    Examples:
+      | visibility | expected_visibility |
+      | 2          | Only see own membership |
+      | 3          | hidden                  |
